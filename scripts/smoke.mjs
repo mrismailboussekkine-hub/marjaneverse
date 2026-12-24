@@ -121,6 +121,18 @@ if (parts.includes('catalog')) await scene('catalog', { width: 1280, height: 800
   ok(await page.locator('.lines li').count() === 2, 'two products in the cart')
   await page.reload(); await page.waitForSelector('.grid li'); ok((await page.locator('.till-pill .n').innerText()).trim() !== '0', 'the cart survives a reload')
   await page.click('.cbar .till-pill'); await page.click('.sheet footer .primary'); await page.waitForSelector('.ways'); await page.click('.ways button:nth-child(2)'); await page.waitForSelector('.receipt'); await page.waitForTimeout(1800); await shot('receipt')
+  await page.click('.receipt .primary')
+  // a whole shopping list, from the first item to the stars
+  await page.click('.cbar nav button:first-child'); await page.click('.missions li:nth-child(2) .primary')
+  for (let i = 0; i < 12; i++) {
+    await page.click('.cbar nav button:first-child'); await page.waitForSelector('.paper')
+    const next = page.locator('.paper li:not(.done) .link').first()
+    if (!(await next.count())) break
+    await next.click(); await page.click('.product .primary'); await page.waitForSelector('.product', { state: 'detached' })
+  }
+  await shot('list-done'); await page.keyboard.press('Escape')
+  await page.click('.cbar .till-pill'); await page.click('.sheet footer .primary'); await page.click('.ways button:first-child'); await page.click('.till .row.small .link:last-child'); await page.click('.till .primary'); await page.waitForSelector('.earned'); await page.waitForTimeout(1700); await shot('stars')
+  ok(await page.locator('.earned .khatam.on').count() === 2, 'a complete list within budget earns two stars, the third needs a harvest')
   await page.click('.receipt .primary'); await page.click('.cintro .lang button:nth-child(2)'); await page.waitForTimeout(300)
   ok(await page.evaluate(() => document.documentElement.dir) === 'rtl', 'Arabic flips the layout'); await shot('arabic')
 })

@@ -42,6 +42,8 @@ The target is an ordinary old laptop. These figures were measured on one: Intel 
 | Whole store | 60 fps | 16.8 ms | 6 to 10 ms |
 | Landscapes | 60 fps | 16.8 ms | 5 to 6 ms |
 
+Firefox on the same machine averages 59 fps at 1.7 million pixels or less, as the resolution adapts. Edge runs the same engine as Chrome.
+
 With the low setting and the processor artificially slowed four times, the same route averages 58 fps.
 
 How it stays there:
@@ -75,7 +77,7 @@ npm run dev
 | `npm run smoke` | plays the shop in a real browser: desktop, landscapes, catalogue, phone |
 | `npm run bench` | frame pacing, CPU and GPU time along a fixed route |
 
-`smoke` and `bench` need `npm run preview` running and an installed Chrome, or Edge with `-- --channel msedge`. Set `BASE_URL` to test a deployed site.
+`smoke` and `bench` need `npm run preview` running and an installed Chrome, or Edge with `-- --channel msedge`, or Firefox with `-- --channel firefox` after `npx playwright-core install firefox`. Set `BASE_URL` to test a deployed site.
 
 ### Structure
 
