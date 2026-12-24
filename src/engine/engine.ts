@@ -304,8 +304,8 @@ export class Engine implements World {
     const w = innerWidth, h = innerHeight
     const cap = sharpness(this.spec, w, h, devicePixelRatio)
     this.gov.limits(cap * this.spec.floor, cap)
-    this.renderer.setPixelRatio(this.gov.scale)
-    this.renderer.setSize(w, h, false)
+    // Whole pixels, so the viewport never sticks out of the canvas by one
+    this.renderer.setSize(Math.floor(w * this.gov.scale), Math.floor(h * this.gov.scale), false)
     this.camera.aspect = w / h
     // Never narrower than 80 degrees across, or a squarish window feels like looking through a tube
     this.camera.fov = w < h ? 74 : Math.min(76, Math.max(63, (2 * Math.atan(Math.tan(0.7) / (w / h)) * 180) / Math.PI))

@@ -34,8 +34,10 @@ export function probeGpu(): Gpu {
   const c = document.createElement('canvas')
   const gl = c.getContext('webgl2', { failIfMajorPerformanceCaveat: false })
   if (!gl) return { ok: false, name: 'none', software: false, maxTexture: 0 }
-  const ext = gl.getExtension('WEBGL_debug_renderer_info')
-  const name = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER))
+  // Firefox names the chip directly and warns about the extension; Chrome hides it behind the extension
+  let name = String(gl.getParameter(gl.RENDERER))
+  const ext = /^WebKit/i.test(name) && gl.getExtension('WEBGL_debug_renderer_info')
+  if (ext) name = String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))
   const maxTexture = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number
   gl.getExtension('WEBGL_lose_context')?.loseContext()
   return { ok: maxTexture >= 2048, name, software: /swiftshader|llvmpipe|softpipe|basic render|software/i.test(name), maxTexture }
@@ -48,7 +50,10 @@ export function pickTier(q: Quality, gpu: Gpu): Tier {
   const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4
   const coarse = matchMedia('(pointer: coarse)').matches
   if (gpu.software || mem <= 2 || gpu.maxTexture < 4096) return 'low'
-  if (/(HD Graphics( (2|3|4|5)\d{2,3})?\b(?! 6))|GMA|Mali-(4|T6|T7)|Adreno.{0,6} [34]\d\d|PowerVR SGX|Radeon (HD|R[2-5])/i.test(gpu.name) && !/HD Graphics 6\d\d|Iris/i.test(gpu.name)) return 'low'
+  // Firefox reports a whole family under one old name (an HD 620 says "HD Graphics 400, or similar"),
+  // so the model number means nothing there: start in the middle and let the governor decide.
+  const vague = /or similar/i.test(gpu.name) && /Intel/i.test(gpu.name)
+  if (!vague && /(HD Graphics( (2|3|4|5)\d{2,3})?\b(?! 6))|GMA|Mali-(4|T6|T7)|Adreno.{0,6} [34]\d\d|PowerVR SGX|Radeon (HD|R[2-5])/i.test(gpu.name) && !/HD Graphics 6\d\d|Iris/i.test(gpu.name)) return 'low'
   if (/RTX|GTX|Quadro|Radeon (RX|Pro)|Arc\b|Apple M\d/i.test(gpu.name)) return 'high'
   if (coarse) return cores >= 8 && mem >= 6 ? 'medium' : 'low'
   return cores <= 2 ? 'low' : 'medium'
